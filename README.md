@@ -4,8 +4,21 @@ A local frontend demonstration for real estate agents, transaction coordinators,
 
 ## Run it
 
+Install Node.js (including npm), then download or clone this entire project.
+From the project folder, run:
+
 ```sh
-npm install
+# macOS / Linux
+sh start.sh
+```
+
+The script installs the exact dependencies from `package-lock.json` and starts
+the app. Keep the terminal open while using it; press Ctrl+C to stop.
+
+On Windows, or to run the steps manually:
+
+```sh
+npm ci
 npm run dev
 ```
 

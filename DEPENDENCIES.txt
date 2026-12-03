@@ -1,0 +1,38 @@
+AI Acquisition dependencies
+
+package.json declares the packages this project needs.
+package-lock.json is the lock file: it records exact versions of those packages
+and their transitive dependencies (packages required by other packages).
+Keep both files in version control. npm updates the lock file when dependencies change.
+
+Install Node.js and npm, then run from the project folder:
+  npm ci
+
+This installs runtime and development dependencies using package-lock.json.
+Start the app with: npm run dev
+
+Direct dependencies (declared range -> locked version):
+
+Runtime / application
+  @tailwindcss/vite: ^4.1.14 -> 4.3.5
+  lucide-react: ^0.468.0 -> 0.468.0
+  react: ^19.0.0 -> 19.3.1
+  react-dom: ^19.0.0 -> 19.3.1
+  react-router-dom: ^7.1.1 -> 7.18.5
+  tailwindcss: ^4.1.14 -> 4.3.5
+
+Development / build / tests
+  @types/react: ^19.0.0 -> 19.3.0
+  @types/react-dom: ^19.0.0 -> 19.3.0
+  @vitejs/plugin-react: ^4.3.4 -> 4.7.0
+  prettier: ^3.9.10 -> 3.9.10
+  typescript: ~5.7.2 -> 5.7.3
+  vite: ^6.0.5 -> 6.4.5
+  vitest: ^2.1.8 -> 2.1.9
+
+Full dependency list (including transitive and platform-specific packages):
+See the packages section in package-lock.json. npm selects applicable optional
+packages for your operating system automatically.
+
+This file is a readable reference. After changing dependencies, use package.json
+and package-lock.json as the source of truth.

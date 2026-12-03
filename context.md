@@ -1,0 +1,1 @@
+- redesigned the front end by telling codex to keep the front end simple/clean with a color template of white, grey, and navy blue. Added a messaging feature so that every agent has a message center with a client who is in a transaction deal. 

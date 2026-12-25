@@ -171,6 +171,16 @@ export const seedState: DemoState = {
       signature: "Signed",
       version: 1,
     },
+    {
+      id: "d7",
+      transactionId: "harbor",
+      name: "Closing Settlement Statement.pdf",
+      category: "Closing Documents",
+      uploaded: "Nov 6, 2026",
+      status: "Needs Review",
+      signature: "Not required",
+      version: 1,
+    },
   ],
   deadlines: [
     {

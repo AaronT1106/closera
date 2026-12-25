@@ -22,11 +22,22 @@ import {
   StatusBadge,
   useToast,
 } from "../components/ui";
+
+const folders = [
+  { name: "Contracts & Addenda", category: "Contracts and Amendments" },
+  { name: "Disclosures", category: "Seller Disclosures" },
+  { name: "Inspections & Repairs", category: "Inspection Reports" },
+  { name: "Financing & Appraisal", category: "Financing Documents" },
+  { name: "Title & Escrow", category: "Title Documents" },
+  { name: "Closing & Settlement", category: "Closing Documents" },
+];
+
 export function Documents() {
   const { state, dispatch } = useDemo();
   const [params, setParams] = useSearchParams();
   const [q, setQ] = useState("");
   const [status, setStatus] = useState("All");
+  const [selectedFolder, setSelectedFolder] = useState("all");
   const [preview, setPreview] = useState<Document | null>(null);
   const [upload, setUpload] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -38,13 +49,14 @@ export function Documents() {
         const t = state.transactions.find((x) => x.id === d.transactionId)!;
         return (
           (txId === "all" || d.transactionId === txId) &&
+          (selectedFolder === "all" || d.category === selectedFolder) &&
           (status === "All" || d.status === status) &&
           (d.name + t.property.address + d.category + d.status)
             .toLowerCase()
             .includes(q.toLowerCase())
         );
       }),
-    [state.documents, state.transactions, txId, status, q],
+    [state.documents, state.transactions, txId, selectedFolder, status, q],
   );
   const check = async () => {
     setBusy(true);
@@ -56,7 +68,7 @@ export function Documents() {
   };
   const add = async (name: string) => {
     setBusy(true);
-    const cat = await classifyDocument();
+    const cat = await classifyDocument(name);
     const target = txId === "all" ? "redwood" : txId;
     dispatch({
       type: "ADD_DOCUMENT",
@@ -117,24 +129,37 @@ export function Documents() {
           </div>
         }
       />
+      <div className="mb-3">
+        <button
+          type="button"
+          className={`btn ${selectedFolder === "all" ? "btn-primary" : "btn-secondary"}`}
+          aria-pressed={selectedFolder === "all"}
+          onClick={() => setSelectedFolder("all")}
+        >
+          All Documents
+        </button>
+      </div>
       <div className="mb-5 grid gap-4 sm:grid-cols-3 xl:grid-cols-6">
-        {[
-          "Contracts and Amendments",
-          "Seller Disclosures",
-          "Inspection Reports",
-          "Financing Documents",
-          "Title Documents",
-          "Closing Documents",
-        ].map((c) => (
-          <div key={c} className="card p-4">
+        {folders.map((folder) => (
+          <button
+            key={folder.category}
+            type="button"
+            aria-pressed={selectedFolder === folder.category}
+            onClick={() => setSelectedFolder(folder.category)}
+            className={`card p-4 text-left hover:border-blue-300 ${
+              selectedFolder === folder.category
+                ? "ring-2 ring-blue-500 bg-blue-50"
+                : ""
+            }`}
+          >
             <FolderOpen size={18} className="mb-3 text-blue-500" />
             <div className="text-2xl font-bold">
-              {state.documents.filter((d) => d.category === c).length}
+              {state.documents.filter((d) => d.category === folder.category).length}
             </div>
             <div className="mt-1 text-[11px] font-semibold leading-4 text-slate-500">
-              {c}
+              {folder.name}
             </div>
-          </div>
+          </button>
         ))}
       </div>
       <AiNote>

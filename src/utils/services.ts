@@ -22,8 +22,10 @@ export async function runDocumentCheck() {
   await wait(950);
   return { findings: 1 };
 }
-export async function classifyDocument() {
+export async function classifyDocument(name: string) {
   await wait(700);
+  if (name.includes("Addendum")) return "Contracts and Amendments";
+  if (name.includes("Appraisal")) return "Financing Documents";
   return "Seller Disclosures";
 }
 export async function generateHandoff(t: Transaction) {

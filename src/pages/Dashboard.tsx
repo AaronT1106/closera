@@ -8,10 +8,14 @@ import {
   TrendingUp,
 } from "lucide-react";
 import { Link } from "react-router-dom";
+import { useState } from "react";
+import type { Alert } from "../types";
+import { AttentionReview } from "../components/AttentionReview";
 import { useDemo } from "../state/store";
 import { date, money } from "../utils/services";
 import {
   AlertIcon,
+  Modal,
   PageHeader,
   StatusBadge,
   TxLink,
@@ -43,6 +47,7 @@ const Metric = ({
 export function Dashboard() {
   const { state, dispatch } = useDemo();
   const toast = useToast();
+  const [selectedAlert, setSelectedAlert] = useState<Alert | null>(null);
   const active = state.transactions.filter((t) => t.status !== "Closed").length;
   const issues = state.alerts.filter((a) => !a.reviewed);
   return (
@@ -181,15 +186,17 @@ export function Dashboard() {
               <div key={a.id} className="flex gap-3 p-4">
                 <AlertIcon severity={a.severity} />
                 <div className="min-w-0 flex-1">
-                  <Link
-                    to={a.link}
-                    className="text-sm font-bold text-slate-800 hover:text-blue-600"
+                  <button
+                    type="button"
+                    onClick={() => setSelectedAlert(a)}
+                    aria-haspopup="dialog"
+                    className="block w-full text-left hover:text-blue-600"
                   >
-                    {a.title}
-                  </Link>
-                  <p className="mt-1 text-xs leading-5 text-slate-500">
-                    {a.detail}
-                  </p>
+                    <span className="text-sm font-bold">{a.title}</span>
+                    <span className="mt-1 block text-xs leading-5 text-slate-500">
+                      {a.detail}
+                    </span>
+                  </button>
                   <button
                     onClick={() => {
                       dispatch({ type: "REVIEW_ALERT", id: a.id });
@@ -260,6 +267,20 @@ export function Dashboard() {
           </div>
         </section>
       </div>
+      <Modal
+        open={selectedAlert !== null}
+        onClose={() => setSelectedAlert(null)}
+        title={selectedAlert?.title || "Needs attention"}
+        size="large"
+      >
+        {selectedAlert && (
+          <AttentionReview
+            key={selectedAlert.id}
+            alert={selectedAlert}
+            state={state}
+          />
+        )}
+      </Modal>
     </div>
   );
 }

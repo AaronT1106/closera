@@ -6,9 +6,11 @@ import { Empty } from "./ui";
 export function DocumentReview({
   documents,
   transactions,
+  initialField,
 }: {
   documents: Document[];
   transactions: Transaction[];
+  initialField?: string;
 }) {
   const pages = createReviewPages(documents);
   const issues = pages.flatMap((page, pageIndex) =>
@@ -16,7 +18,12 @@ export function DocumentReview({
       field.issue ? [{ pageIndex, fieldIndex, field, page }] : [],
     ),
   );
-  const [selectedIssue, setSelectedIssue] = useState(0);
+  const [selectedIssue, setSelectedIssue] = useState(() =>
+    Math.max(
+      0,
+      issues.findIndex((issue) => issue.field.label === initialField),
+    ),
+  );
   const highlightedField = useRef<HTMLDivElement>(null);
   const selected = issues[selectedIssue];
   const page = selected?.page || pages[0];
@@ -41,9 +48,9 @@ export function DocumentReview({
     <div>
       <p className="mb-5 text-xs leading-5 text-slate-500">
         Simulated review of {documents.length} document
-        {documents.length === 1 ? "" : "s"} matching your filters. These
-        fictional page excerpts and findings are for the demo. Select an issue
-        to view its highlighted field.
+        {documents.length === 1 ? "" : "s"} in this review. These fictional page
+        excerpts and findings are for the demo. Select an issue to view its
+        highlighted field.
       </p>
       <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
         <section

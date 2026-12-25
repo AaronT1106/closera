@@ -47,4 +47,13 @@ describe("demo route rendering", () => {
       "Transaction not found",
     );
   });
+  it("uses modal buttons for dashboard warnings instead of navigation links", () => {
+    const html = renderRoute("/dashboard");
+    expect(html.match(/aria-haspopup="dialog"/g)).toHaveLength(4);
+    expect(html).not.toContain('href="/documents?transaction=redwood"');
+    expect(html).not.toContain(
+      'href="/offers/pinecrest">Offer information incomplete',
+    );
+    expect(html).toContain("Mark reviewed");
+  });
 });

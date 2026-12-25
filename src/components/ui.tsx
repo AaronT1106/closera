@@ -83,12 +83,14 @@ export function Modal({
   title,
   children,
   wide = false,
+  size,
 }: {
   open: boolean;
   onClose: () => void;
   title: string;
   children: ReactNode;
   wide?: boolean;
+  size?: "large";
 }) {
   const dialogRef = useRef<HTMLDivElement>(null);
   const titleId = useId();
@@ -147,7 +149,7 @@ export function Modal({
         aria-labelledby={titleId}
         role="dialog"
         aria-modal
-        className={`max-h-[90vh] w-full ${wide ? "max-w-3xl" : "max-w-lg"} overflow-auto rounded-2xl bg-white shadow-2xl`}
+        className={`max-h-[90vh] w-full ${size === "large" ? "max-w-6xl" : wide ? "max-w-3xl" : "max-w-lg"} overflow-auto rounded-2xl bg-white shadow-2xl`}
       >
         <div className="sticky top-0 z-10 flex items-center justify-between border-b border-slate-100 bg-white px-6 py-4">
           <h2 id={titleId} className="text-base font-semibold text-slate-900">

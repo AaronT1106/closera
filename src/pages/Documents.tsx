@@ -14,6 +14,7 @@ import { useSearchParams } from "react-router-dom";
 import { classifyDocument, runDocumentCheck } from "../utils/services";
 import { useDemo } from "../state/store";
 import type { Document } from "../types";
+import { DocumentReview } from "../components/DocumentReview";
 import {
   AiNote,
   Empty,
@@ -39,6 +40,9 @@ export function Documents() {
   const [status, setStatus] = useState("All");
   const [selectedFolder, setSelectedFolder] = useState("all");
   const [preview, setPreview] = useState<Document | null>(null);
+  const [reviewDocuments, setReviewDocuments] = useState<Document[] | null>(
+    null,
+  );
   const [upload, setUpload] = useState(false);
   const [busy, setBusy] = useState(false);
   const toast = useToast();
@@ -59,12 +63,16 @@ export function Documents() {
     [state.documents, state.transactions, txId, selectedFolder, status, q],
   );
   const check = async () => {
+    const documents = [...filtered];
     setBusy(true);
     await runDocumentCheck();
-    const target = txId === "all" ? "redwood" : txId;
-    dispatch({ type: "CHECK_DOCUMENTS", transactionId: target });
+    for (const transactionId of new Set(
+      documents.map((d) => d.transactionId),
+    )) {
+      dispatch({ type: "CHECK_DOCUMENTS", transactionId });
+    }
     setBusy(false);
-    toast("AI review complete — 1 issue found");
+    setReviewDocuments(documents);
   };
   const add = async (name: string) => {
     setBusy(true);
@@ -154,7 +162,10 @@ export function Documents() {
           >
             <FolderOpen size={18} className="mb-3 text-blue-500" />
             <div className="text-2xl font-bold">
-              {state.documents.filter((d) => d.category === folder.category).length}
+              {
+                state.documents.filter((d) => d.category === folder.category)
+                  .length
+              }
             </div>
             <div className="mt-1 text-[11px] font-semibold leading-4 text-slate-500">
               {folder.name}
@@ -279,6 +290,19 @@ export function Documents() {
           </div>
         )}
       </div>
+      <Modal
+        open={reviewDocuments !== null}
+        onClose={() => setReviewDocuments(null)}
+        title="AI Document Review"
+        size="large"
+      >
+        {reviewDocuments && (
+          <DocumentReview
+            documents={reviewDocuments}
+            transactions={state.transactions}
+          />
+        )}
+      </Modal>
       <Modal
         open={!!preview}
         onClose={() => setPreview(null)}
